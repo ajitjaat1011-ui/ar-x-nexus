@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AR-X NEXUS — Web Agent</title>
+<script src="nexus-crypto.js"></script>
+<style>
+  :root { --navy:#070d1f; --navy2:#0c1630; --navy3:#122044; --blue:#2f7dff; --cyan:#38e1ff; --text:#dbe7ff; --muted:#8fa3c9; --green:#3ddc97; --amber:#ffc857; --red:#ff5c7a; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--navy); color:var(--text); font:15px/1.6 "Segoe UI",system-ui,sans-serif; }
+  .wrap { max-width:980px; margin:0 auto; padding:16px 18px 60px; }
+  h1 { font-size:22px; letter-spacing:.5px; } h1 span { color:var(--cyan); }
+  h2 { font-size:17px; color:var(--cyan); margin:26px 0 10px; }
+  .pill { display:inline-flex; align-items:center; gap:8px; padding:7px 14px; border-radius:999px; background:var(--navy2); border:1px solid #24407a; font-size:13px; }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--amber); }
+  .dot.ok { background:var(--green); box-shadow:0 0 8px var(--green); }
+  .card { background:var(--navy2); border:1px solid #1c2c55; border-radius:13px; padding:16px; margin:12px 0; }
+  .card h3 { font-size:15px; margin-bottom:8px; }
+  .muted { color:var(--muted); font-size:13px; }
+  label { display:block; margin:8px 0; font-size:13px; color:var(--muted); }
+  input { width:100%; padding:11px 12px; margin-top:4px; border-radius:9px; border:1px solid #24407a; background:var(--navy); color:var(--text); font-size:15px; }
+  button { padding:11px 16px; border-radius:9px; border:1px solid var(--blue); background:rgba(47,125,255,.2); color:var(--text); font-size:14.5px; cursor:pointer; margin:4px 4px 4px 0; }
+  button:hover:not(:disabled) { background:rgba(47,125,255,.36); }
+  button:disabled { opacity:.42; cursor:not-allowed; }
+  button.danger { border-color:var(--red); background:rgba(255,92,122,.15); }
+  button.go { border-color:var(--green); background:rgba(61,220,151,.18); }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  pre { background:#050a18; border:1px solid #1c2c55; border-radius:9px; padding:12px; overflow-x:auto; font-size:12.5px; line-height:1.55; color:#b9e6ff; }
+  .log { max-height:170px; overflow-y:auto; font-size:12px; color:var(--muted); white-space:pre-wrap; }
+  video { width:100%; max-height:340px; background:#000; border-radius:10px; }
+  .tag { display:inline-block; font-size:10.5px; letter-spacing:.8px; text-transform:uppercase; padding:3px 9px; border-radius:999px; margin-bottom:8px; }
+  .tag.live { background:rgba(61,220,151,.14); color:var(--green); }
+  .tag.apk { background:rgba(255,200,87,.13); color:var(--amber); }
+  .big { font-size:26px; font-weight:700; color:var(--cyan); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; }
+  .step { border-left:3px solid var(--blue); padding:8px 14px; margin:10px 0; background:var(--navy2); border-radius:0 10px 10px 0; }
+  .step b { color:var(--cyan); }
+  #view { display:none; }
+  .code { font-family:ui-monospace,Consolas,monospace; font-size:30px; letter-spacing:6px; color:var(--cyan); font-weight:700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>AR-X <span>NEXUS</span> · Web Agent</h1>
+  <div class="row" style="margin:10px 0">
+    <div class="pill"><span class="dot" id="dot"></span><span id="conn">not connected</span></div>
+    <div class="pill">role: <b id="roleTxt">…</b></div>
+    <a href="/" style="font-size:13px">← full guide</a>
+  </div>
+
+  <!-- ═══════════ SETUP ═══════════ -->
+  <div id="setup">
+    <div class="card">
+      <h3>1 · Account</h3>
+      <label>Email <input id="email" type="email" placeholder="you@example.com" /></label>
+      <label>Password (8+ chars) <input id="password" type="password" placeholder="••••••••" /></label>
+      <button class="go" id="btnLogin">Log in &amp; connect</button>
+      <button id="btnRegister">Create account</button>
+      <div class="muted">Runs against the live API — works over the internet, no USB.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════ MAIN ═══════════ -->
+  <div id="view">
+    <div class="card" id="pairCard">
+      <h3>2 · Pair laptop ↔ phone</h3>
+      <div class="row">
+        <button id="btnCode">Generate pairing code</button>
+        <input id="codeIn" maxlength="8" placeholder="enter 8-char code" style="max-width:190px" />
+        <button class="go" id="btnClaim">Claim code</button>
+      </div>
+      <div class="code" id="codeOut"></div>
+      <div class="muted">On the FIRST device: generate the code. On the SECOND device: type it and tap Claim. One-time, valid 5 minutes.</div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Devices</h3>
+        <div id="devices"><span class="muted">loading…</span></div>
+      </div>
+      <div class="card">
+        <h3>This device</h3>
+        <div class="muted">id: <span id="myId">…</span></div>
+        <button class="danger" id="btnLogout">Log out</button>
+      </div>
+    </div>
+
+    <!-- ═══ PHONE FEATURES ═══ -->
+    <h2 id="phoneHead">📱 On this phone (works right now)</h2>
+    <div class="grid" id="phoneGrid">
+      <div class="card"><span class="tag live">live</span><h3>Battery</h3>
+        <div class="big" id="batVal">—</div>
+        <div class="muted">Shared on request only. The laptop asks → you see this page update.</div>
+      </div>
+      <div class="card"><span class="tag live">live</span><h3>Location (GPS)</h3>
+        <div id="gpsVal" class="muted">not shared yet</div>
+        <button id="btnGps">Share my location now</button>
+      </div>
+      <div class="card"><span class="tag live">live</span><h3>Camera</h3>
+        <video id="camPrev" autoplay playsinline muted></video>
+        <button class="go" id="btnCam">Start camera sharing</button>
+        <div class="muted">The laptop can then view it live (peer-to-peer). Your browser asks permission first.</div>
+      </div>
+      <div class="card"><span class="tag live">live</span><h3>Send a photo / file</h3>
+        <input type="file" id="filePick" />
+        <div class="muted">Sealed end-to-end before it leaves the phone. The cloud cannot read it.</div>
+      </div>
+      <div class="card"><span class="tag apk">needs the Android app</span><h3>Screen mirror + remote input + notifications</h3>
+        <div class="muted">Android only allows screen capture &amp; simulated touch through system APIs (MediaProjection / Accessibility) — a browser cannot do these. Build the native agent when ready:<pre>cd apps/android-agent
+./gradlew assembleDebug</pre></div>
+      </div>
+    </div>
+
+    <!-- ═══ LAPTOP FEATURES ═══ -->
+    <h2 id="lapHead">💻 Laptop console</h2>
+    <div class="grid" id="lapGrid">
+      <div class="card"><span class="tag live">live</span><h3>Phone camera view</h3>
+        <video id="remoteCam" autoplay playsinline></video>
+        <button class="go" id="btnViewCam">View phone camera</button>
+        <div class="muted" id="camStatus">camera must be sharing on the phone first</div>
+      </div>
+      <div class="card"><span class="tag live">live</span><h3>Ask the phone</h3>
+        <button id="btnAskBat">Get battery %</button>
+        <button id="btnAskGps">Get location</button>
+        <div class="big" id="askOut"></div>
+        <div class="muted">Also try the AI Operator on the native client: “check phone battery”.</div>
+      </div>
+      <div class="card"><span class="tag live">live</span><h3>File inbox</h3>
+        <div id="inbox" class="muted">files received from the phone appear here (verified with SHA-256)</div>
+      </div>
+      <div class="card"><span class="tag live">live</span><h3>Send file to phone</h3>
+        <input type="file" id="fileSend" />
+      </div>
+    </div>
+
+    <h2>Event log</h2>
+    <div class="card"><div class="log" id="log">(empty)</div></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const C = NexusCrypto;
+const API = "https://arx-nexus-api.ajitjaat1011.workers.dev";
+const WS_URL = API.replace("http", "ws") + "/ws";
+
+const $ = (id) => document.getElementById(id);
+const log = (m) => { $("log").textContent = new Date().toLocaleTimeString() + "  " + m + "\n" + $("log").textContent; };
+
+let token = localStorage.getItem("nexus-token") || "";
+let accountId = "";
+let keys = null, deviceId = "", ws = null, challenge = "";
+let devices = [];
+let camStream = null, remotePc = null, localPc = null;
+const fileInbox = {}; // transferId -> {meta, chunks:[]}
+
+const isPhone = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+$("roleTxt").textContent = isPhone ? "phone" : "laptop";
+
+async function boot() {
+  keys = JSON.parse(localStorage.getItem("nexus-keys") || "null");
+  if (!keys) { keys = await C.generateIdentity(); localStorage.setItem("nexus-keys", JSON.stringify(keys)); }
+  deviceId = (await C.sha256Hex(new TextEncoder().encode(keys.publicKeyPem))).slice(0, 32);
+  $("myId").textContent = deviceId;
+}
+function setConn(ok, txt) { $("dot").classList.toggle("ok", ok); $("conn").textContent = txt; }
+
+function send(type, payload) {
+  if (!ws || ws.readyState !== 1) return;
+  ws.send(JSON.stringify({ v: 1, id: crypto.randomUUID(), type, ts: Date.now(), payload }));
+}
+
+function connect() {
+  ws = new WebSocket(WS_URL);
+  ws.onopen = () => setConn(false, "connecting…");
+  ws.onclose = () => setConn(false, "disconnected — retrying");
+  ws.onerror = () => {};
+  ws.onmessage = async (ev) => {
+    if (typeof ev.data !== "string") return onBinary(new Uint8Array(ev.data));
+    const env = JSON.parse(ev.data);
+    if (env.type === "challenge") {
+      challenge = env.payload.nonce;
+      send("auth.device", {
+        accountToken: token, deviceId,
+        publicKeyPem: keys.publicKeyPem,
+        signatureB64: await C.signNonce(keys.privateKeyPem, challenge),
+        name: (isPhone ? "Web Phone · " : "Web Laptop · ") + navigator.platform,
+      });
+      return;
+    }
+    await onControl(env.type, env.payload || {});
+  };
+}
+
+async function onControl(type, p) {
+  switch (type) {
+    case "auth.ok": setConn(true, "online"); log("authenticated as " + p.deviceId.slice(0, 8)); refreshDevices(); break;
+    case "auth.error": setConn(false, "auth failed: " + p.reason); log("AUTH FAILED: " + p.reason); break;
+    case "pair.ok": log("PAIR OK — device " + String(p.deviceId).slice(0, 8) + " linked"); refreshDevices(); break;
+    case "pair.created": $("codeOut").textContent = p.code; log("pairing code: " + p.code); break;
+    case "device.list.result": devices = p.devices || []; renderDevices(); break;
+    case "device.status": log("device " + String(p.deviceId).slice(0, 8) + " " + (p.online ? "online" : "offline")); refreshDevices(); break;
+    case "device.revoked": setConn(false, "revoked — device removed"); log("THIS DEVICE WAS REVOKED"); break;
+
+    case "signal.inbound": await onSignal(p); break;
+    case "hw.request": await onHwRequest(p); break;
+    case "tool.invoke": await onTool(p); break;
+    case "hw.state": if (p.sensor === "battery") { $("batVal") && ($("batVal").textContent = p.value + "%"); } if (p.sensor === "gps" && p.value) { $("askOut") && ($("askOut").textContent = p.value.lat.toFixed(5) + ", " + p.value.lon.toFixed(5)); } log("hw.state " + p.sensor + " " + JSON.stringify(p.value ?? "")); break;
+    case "file.put": onFileMeta(p, "incoming"); break;
+    case "file.get": log("file.get received — web agent sends files via the Send-file card"); break;
+    case "tool.result": log("tool.result: " + JSON.stringify(p.data ?? p.error).slice(0, 120)); if (p.data && p.data.pct !== undefined && $("askOut")) $("askOut").textContent = p.data.pct + "%"; break;
+    case "error": log("error: " + p.code + " " + p.message); break;
+  }
+}
+
+/* ---------------- devices ---------------- */
+function refreshDevices() { send("device.list", {}); }
+function renderDevices() {
+  $("devices").innerHTML = devices.map((d) => `
+    <div class="row" style="margin:6px 0">
+      <span class="dot ${d.online ? "ok" : ""}"></span>
+      <b>${d.name}</b>
+      <span class="muted">${d.deviceId.slice(0, 8)} · ${d.platform}</span>
+      ${d.deviceId !== deviceId ? `<button class="danger" onclick="revoke('${d.deviceId}')">Revoke</button>` : "<span class='muted'>(this device)</span>"}
+    </div>`).join("") || "<span class='muted'>none yet</span>";
+}
+function revoke(id) { if (confirm("Revoke this device? It will be disconnected immediately.")) send("device.revoke", { deviceId: id }); }
+
+/* ---------------- pairing ---------------- */
+$("btnCode").onclick = () => send("pair.create", { ttlSec: 300 });
+$("btnClaim").onclick = () => {
+  const code = $("codeIn").value.trim().toUpperCase();
+  if (code.length !== 8) return alert("Enter the 8-character code");
+  send("pair.claim", { code });
+};
+
+/* ---------------- phone: battery / gps / camera ---------------- */
+async function getBattery() {
+  try {
+    const b = await navigator.getBattery();
+    return Math.round(b.level * 100);
+  } catch { return -1; }
+}
+async function getGps() {
+  return new Promise((res) => {
+    if (!navigator.geolocation) return res(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => res({ lat: pos.coords.latitude, lon: pos.coords.longitude, acc: pos.coords.accuracy }),
+      () => res(null), { enableHighAccuracy: true, timeout: 10000 },
+    );
+  });
+}
+$("btnGps").onclick = async () => {
+  const g = await getGps();
+  if (!g) return alert("Location permission denied or unavailable");
+  $("gpsVal").textContent = g.lat.toFixed(5) + ", " + g.lon.toFixed(5) + " (±" + Math.round(g.acc) + " m)";
+  send("hw.state", { sensor: "gps", active: true, value: g });
+  log("location shared");
+};
+$("btnCam").onclick = async () => {
+  if (camStream) {
+    camStream.getTracks().forEach((t) => t.stop());
+    camStream = null; $("camPrev").srcObject = null;
+    $("btnCam").textContent = "Start camera sharing";
+    send("hw.state", { sensor: "camera", active: false });
+    return;
+  }
+  camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+  $("camPrev").srcObject = camStream;
+  $("btnCam").textContent = "Stop camera sharing";
+  send("hw.state", { sensor: "camera", active: true });
+  log("camera live — the laptop can now view it");
+};
+
+/* ---------------- WebRTC camera via relay signaling ---------------- */
+async function onSignal(p) {
+  if (p.kind === "offer") {
+    if (!camStream) { log("offer received but camera is off — tap Start camera sharing"); return; }
+    if (localPc) localPc.close();
+    localPc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+    camStream.getTracks().forEach((t) => localPc.addTrack(t, camStream));
+    localPc.onicecandidate = (e) => e.candidate && send("signal.ice", { to: p.from, candidate: e.candidate.candidate, mid: e.candidate.sdpMid });
+    await localPc.setRemoteDescription({ type: "offer", sdp: p.sdp });
+    const ans = await localPc.createAnswer();
+    await localPc.setLocalDescription(ans);
+    send("signal.answer", { to: p.from, sdp: ans.sdp });
+    log("camera offer answered -> " + String(p.from).slice(0, 8));
+  } else if (p.kind === "answer") {
+    if (remotePc) await remotePc.setRemoteDescription({ type: "answer", sdp: p.sdp });
+  } else if (p.kind === "ice") {
+    try { await (remotePc || localPc)?.addIceCandidate({ candidate: p.candidate, sdpMid: p.mid }); } catch {}
+  }
+}
+$("btnViewCam").onclick = () => {
+  const phone = devices.find((d) => d.deviceId !== deviceId && d.online && d.publicKeyPem);
+  if (!phone) return alert("No online paired phone yet");
+  if (remotePc) remotePc.close();
+  remotePc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+  remotePc.addTransceiver("video", { direction: "recvonly" });
+  remotePc.ontrack = (e) => { $("remoteCam").srcObject = e.streams[0]; $("camStatus").textContent = "LIVE from " + phone.name; };
+  remotePc.onicecandidate = (e) => e.candidate && send("signal.ice", { to: phone.deviceId, candidate: e.candidate.candidate, mid: e.candidate.sdpMid });
+  remotePc.createOffer().then(async (o) => {
+    await remotePc.setLocalDescription(o);
+    send("signal.offer", { to: phone.deviceId, sdp: o.sdp });
+    $("camStatus").textContent = "asking " + phone.name + "…";
+  });
+};
+
+/* ---------------- hardware + AI tool responders (phone side) ---------------- */
+async function onHwRequest(p) {
+  if (p.grant === false) { send("hw.state", { sensor: p.sensor, active: false }); return; }
+  if (p.sensor === "battery") send("hw.state", { sensor: "battery", active: true, value: await getBattery() });
+  else if (p.sensor === "gps") { const g = await getGps(); send("hw.state", { sensor: "gps", active: true, value: g }); }
+  else if (p.sensor === "camera") send("hw.state", { sensor: "camera", active: !!camStream, value: camStream ? "sharing" : "tap Start camera sharing on this page" });
+  else send("hw.state", { sensor: p.sensor, active: false, value: "web agent: use the native Android app for " + p.sensor });
+}
+async function onTool(p) {
+  if (p.tool === "battery_status") {
+    send("tool.result", { requestId: p.requestId, ok: true, data: { pct: await getBattery() } });
+  } else if (p.tool === "show_screen") {
+    send("tool.result", { requestId: p.requestId, ok: false, error: "screen mirroring needs the native Android agent (MediaProjection has no web API) — see the guide" });
+  } else {
+    send("tool.result", { requestId: p.requestId, ok: false, error: p.tool + " needs the native Android agent in this version" });
+  }
+}
+$("btnAskBat").onclick = () => {
+  const phone = devices.find((d) => d.deviceId !== deviceId);
+  if (!phone) return alert("pair a phone first");
+  send("hw.request", { to: phone.deviceId, sensor: "battery", grant: true });
+  $("askOut").textContent = "…";
+};
+$("btnAskGps").onclick = () => {
+  const phone = devices.find((d) => d.deviceId !== deviceId);
+  if (!phone) return alert("pair a phone first");
+  send("hw.request", { to: phone.deviceId, sensor: "gps", grant: true });
+  $("askOut").textContent = "…(approve the prompt on the phone)";
+};
+
+/* ---------------- E2E file transfer over the relay ---------------- */
+function newTransferId() { return [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join(""); }
+
+async function sendFileTo(device, file) {
+  const transferId = newTransferId();
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const sha = await C.sha256Hex(buf);
+  send("file.put", { to: device.deviceId, path: file.name, transferId, size: buf.length, sha256: sha });
+  const CHUNK = 32 * 1024;
+  let seq = 1;
+  for (let off = 0; off < buf.length; off += CHUNK) {
+    const chunk = buf.slice(off, Math.min(off + CHUNK, buf.length));
+    const sealed = await C.seal(device.publicKeyPem, keys.privateKeyPem, chunk);
+    const last = off + CHUNK >= buf.length;
+    ws.send(C.encodeFrame(transferId, seq++, 0x0002 | (last ? 0x0001 : 0), sealed));
+  }
+  log("sent " + file.name + " (" + (buf.length / 1024).toFixed(1) + " KiB, E2E sealed)");
+}
+function onFileMeta(p, dir) {
+  fileInbox[p.transferId] = { meta: p, chunks: [], from: p.from };
+  log(dir + " file: " + p.path + " (" + (p.size / 1024).toFixed(1) + " KiB)");
+}
+async function onBinary(bytes) {
+  const f = C.decodeFrame(bytes);
+  const entry = fileInbox[f.sessionId];
+  if (!entry) return;
+  entry.chunks.push(f.body);
+  if (!(f.flags & 0x0001)) return;
+  const total = entry.chunks.reduce((n, c) => n + c.length, 0);
+  const sealed = new Uint8Array(total);
+  let o = 0; for (const c of entry.chunks) { sealed.set(c, o); o += c.length; }
+  const sender = devices.find((d) => d.deviceId === (entry.meta.from || entry.from));
+  const peerKey = sender && sender.publicKeyPem;
+  if (!peerKey) return log("cannot open sealed file: unknown sender key");
+  const opened = await C.open(peerKey, keys.privateKeyPem, sealed);
+  if (!opened) return log("sealed file FAILED integrity check — dropped");
+  const sha = await C.sha256Hex(opened);
+  if (entry.meta.sha256 && sha !== entry.meta.sha256) return log("sha256 mismatch — dropped");
+  const blob = new Blob([opened]);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = (entry.meta.path || "file.bin").split("/").pop();
+  a.click();
+  if ($("inbox")) $("inbox").innerHTML = "<b>" + a.download + "</b> · " + (opened.length / 1024).toFixed(1) + " KiB · sha256 ✓ verified<br><span class='muted'>saved to your downloads</span>";
+  log("received + verified " + a.download);
+}
+$("filePick").onchange = async (e) => {
+  const file = e.target.files[0];
+  const laptop = devices.find((d) => d.deviceId !== deviceId && d.publicKeyPem);
+  if (!file || !laptop) return alert("pair a laptop first");
+  await sendFileTo(laptop, file);
+};
+$("fileSend").onchange = async (e) => {
+  const file = e.target.files[0];
+  const phone = devices.find((d) => d.deviceId !== deviceId && d.publicKeyPem);
+  if (!file || !phone) return alert("pair a phone first");
+  await sendFileTo(phone, file);
+};
+
+/* ---------------- auth ---------------- */
+async function apiPost(path, body) {
+  const r = await fetch(API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  return { status: r.status, json: await r.json() };
+}
+$("btnRegister").onclick = async () => {
+  const r = await apiPost("/api/register", { email: $("email").value, password: $("password").value });
+  if (r.status !== 201) return alert("register failed: " + JSON.stringify(r.json));
+  token = r.json.token; localStorage.setItem("nexus-token", token);
+  log("account created"); enterApp();
+};
+$("btnLogin").onclick = async () => {
+  const r = await apiPost("/api/login", { email: $("email").value, password: $("password").value });
+  if (r.status !== 200) return alert("login failed: " + JSON.stringify(r.json));
+  token = r.json.token; localStorage.setItem("nexus-token", token);
+  log("logged in"); enterApp();
+};
+$("btnLogout").onclick = () => { localStorage.removeItem("nexus-token"); location.reload(); };
+function enterApp() {
+  $("setup").style.display = "none";
+  $("view").style.display = "block";
+  connect();
+  setInterval(() => ws && ws.readyState === 1 && send("ping", {}), 25000);
+}
+
+boot().then(() => {
+  if (token) enterApp();
+});
+</script>
+</body>
+</html>

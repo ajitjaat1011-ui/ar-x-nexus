@@ -1,0 +1,17 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "AR-X NEXUS Client",
+  "version": "0.1.0",
+  "identifier": "in.asvtr.arx.nexus.client",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [{ "title": "AR-X NEXUS", "width": 1180, "height": 780, "minWidth": 900, "minHeight": 600 }],
+    "security": { "csp": "default-src 'self'; img-src 'self' data:; media-src 'self' blob:" }
+  },
+  "bundle": { "active": true, "targets": ["msi", "nsis"], "icon": ["icons/icon.ico"] }
+}

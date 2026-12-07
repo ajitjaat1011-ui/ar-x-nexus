@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["node"],
+    "paths": { "@arx/shared-protocol": ["../../packages/shared-protocol/src/index.ts"] }
+  },
+  "include": ["src", "tests"]
+}

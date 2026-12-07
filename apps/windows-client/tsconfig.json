@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "paths": {
+      "@arx/shared-protocol": ["../../packages/shared-protocol/src/index.ts"],
+      "@arx/shared-protocol/browser": ["../../packages/shared-protocol/src/browser.ts"]
+    }
+  },
+  "include": ["src"]
+}

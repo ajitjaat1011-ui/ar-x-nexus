@@ -1,0 +1,20 @@
+{
+  "name": "@arx/cloud-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8788",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@arx/shared-protocol": "file:../../packages/shared-protocol",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "wrangler": "^4.86.0",
+    "@cloudflare/workers-types": "^4.20260601.0"
+  }
+}

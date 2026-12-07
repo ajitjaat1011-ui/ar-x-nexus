@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AR-X NEXUS — User Guide</title>
+<meta name="description" content="AR-X NEXUS: wireless distributed personal computing. Pair your Windows PC with your Android phone over the internet — live guide, quick start and commands." />
+<style>
+  :root { --navy:#070d1f; --navy2:#0c1630; --navy3:#122044; --blue:#2f7dff; --cyan:#38e1ff; --text:#dbe7ff; --muted:#8fa3c9; --green:#3ddc97; --amber:#ffc857; --red:#ff5c7a; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--navy); color:var(--text); font:16px/1.65 "Segoe UI",system-ui,sans-serif; }
+  a { color:var(--cyan); }
+  .wrap { max-width:1020px; margin:0 auto; padding:0 22px; }
+  header { position:sticky; top:0; z-index:5; background:rgba(7,13,31,.92); backdrop-filter:blur(10px); border-bottom:1px solid #1c2c55; }
+  .bar { display:flex; align-items:center; gap:18px; padding:14px 0; }
+  .bar img { height:34px; }
+  .bar .brand { font-size:20px; font-weight:700; letter-spacing:1px; }
+  .bar .brand span { color:var(--cyan); }
+  .bar nav { margin-left:auto; display:flex; gap:16px; font-size:14px; }
+  .bar nav a { color:var(--muted); text-decoration:none; }
+  .bar nav a:hover { color:var(--cyan); }
+  .hero { padding:64px 0 40px; }
+  .hero h1 { font-size:clamp(30px,5vw,52px); line-height:1.12; letter-spacing:.5px; }
+  .hero h1 em { font-style:normal; color:var(--cyan); }
+  .hero p.lead { margin-top:16px; font-size:19px; color:var(--muted); max-width:720px; }
+  .status { display:inline-flex; align-items:center; gap:9px; margin-top:22px; padding:9px 16px; border-radius:999px; background:var(--navy2); border:1px solid #24407a; font-size:14px; }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--amber); }
+  .dot.ok { background:var(--green); box-shadow:0 0 9px var(--green); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:18px; margin:34px 0; }
+  .card { background:var(--navy2); border:1px solid #1c2c55; border-radius:14px; padding:22px; }
+  .card h3 { color:var(--cyan); font-size:16px; margin-bottom:10px; letter-spacing:.3px; }
+  .card p, .card li { font-size:14.5px; color:var(--text); }
+  .card ul { padding-left:18px; }
+  .card li { margin:6px 0; color:var(--muted); }
+  .tag { display:inline-block; font-size:11px; letter-spacing:.8px; text-transform:uppercase; padding:3px 9px; border-radius:999px; margin-bottom:10px; }
+  .tag.live { background:rgba(61,220,151,.14); color:var(--green); }
+  .tag.code { background:rgba(47,125,255,.16); color:var(--blue); }
+  .tag.honest { background:rgba(255,200,87,.13); color:var(--amber); }
+  section { padding:38px 0; border-top:1px solid #16244a; }
+  section h2 { font-size:26px; margin-bottom:6px; }
+  section .sub { color:var(--muted); margin-bottom:22px; }
+  pre { background:#050a18; border:1px solid #1c2c55; border-radius:10px; padding:16px; overflow-x:auto; font-size:13.5px; line-height:1.6; color:#b9e6ff; }
+  code { font-family:ui-monospace,Consolas,monospace; font-size:.92em; background:var(--navy3); padding:1px 6px; border-radius:5px; }
+  pre code { background:none; padding:0; }
+  table { width:100%; border-collapse:collapse; margin:18px 0; font-size:14.5px; }
+  th, td { text-align:left; padding:11px 12px; border-bottom:1px solid #1c2c55; vertical-align:top; }
+  th { color:var(--cyan); font-weight:600; }
+  .ok { color:var(--green); } .wip { color:var(--amber); }
+  .steps { counter-reset:step; }
+  .step { display:flex; gap:16px; margin:18px 0; }
+  .step::before { counter-increment:step; content:counter(step); flex:0 0 34px; height:34px; border-radius:50%; background:var(--blue); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; }
+  .step h4 { margin-bottom:4px; }
+  .step p { color:var(--muted); font-size:15px; }
+  footer { border-top:1px solid #1c2c55; padding:30px 0 44px; color:var(--muted); font-size:13.5px; display:flex; align-items:center; gap:16px; }
+  footer img { height:30px; }
+  .warn { border-left:3px solid var(--amber); background:rgba(255,200,87,.07); padding:13px 16px; border-radius:8px; margin:16px 0; font-size:14.5px; }
+  .good { border-left:3px solid var(--green); background:rgba(61,220,151,.07); padding:13px 16px; border-radius:8px; margin:16px 0; font-size:14.5px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <img src="logo.png" alt="ASVTR" />
+    <div class="brand">AR-X <span>NEXUS</span></div>
+    <nav>
+      <a href="#quickstart">Quick Start</a>
+      <a href="#guide">How to Use</a>
+      <a href="#commands">Commands</a>
+      <a href="#security">Security</a>
+      <a href="#status">Status</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>Your PC and your phone,<br /><em>wirelessly one system.</em></h1>
+    <p class="lead">AR-X NEXUS pairs a Windows laptop with an Android phone over the internet — no USB. See the phone screen on the laptop, control it, move files through end-to-end encrypted relay, and ask the AI operator to handle routine tasks. The cloud coordinates; it can never read your data.</p>
+    <div class="status"><span class="dot" id="liveDot"></span> API: <b id="liveTxt">checking…</b> &nbsp;·&nbsp; <a href="https://arx-nexus-api.ajitjaat1011.workers.dev/health" target="_blank" rel="noopener">arx-nexus-api.ajitjaat1011.workers.dev</a></div>
+  </div>
+
+  <div class="grid">
+    <div class="card"><span class="tag live">Live now</span><h3>Cloud coordination API</h3><p>Published on Cloudflare's edge. Register an account, pair devices, exchange signals, relay sealed file bytes. Verified by <b>16/16 integration tests against this live URL</b>.</p></div>
+    <div class="card"><span class="tag code">Source ready</span><h3>Nexus Client — Windows</h3><p>Tauri 2 + React desktop app with 9 sections (Home, Devices, Phone Screen, Files, Hardware, Notifications, AI, Security, Settings). Build on Windows with the commands below.</p></div>
+    <div class="card"><span class="tag code">Source ready</span><h3>Nexus Agent — Android</h3><p>Kotlin agent: screen share with system consent, remote input with your approval, files, sensors, notifications, AI tools. Build with Android Studio / Gradle.</p></div>
+    <div class="card"><span class="tag honest">Honest</span><h3>What is proven vs. pending</h3><p>The backend is live and fully tested. The two apps are complete source trees — they compile with the documented toolchains (Rust / Android SDK) which this build environment does not carry, so first builds should expect minor compile fixes.</p></div>
+  </div>
+
+  <section id="quickstart">
+    <h2>Quick Start</h2>
+    <p class="sub">Three ways in — try the live API right now, then build the two apps.</p>
+
+    <div class="good"><b>Try the live API in 30 seconds</b> — paste into any terminal (or use the buttons in the AI demo app):</div>
+<pre><code># 1. create an account → save the token from the reply
+curl -s -X POST https://arx-nexus-api.ajitjaat1011.workers.dev/api/register \
+  -H 'content-type: application/json' \
+  -d '{"email":"you@example.com","password":"your-strong-pass"}'
+
+# 2. list your devices (use the token you just got)
+curl -s https://arx-nexus-api.ajitjaat1011.workers.dev/api/devices \
+  -H "authorization: Bearer nx1.YOUR.TOKEN"</code></pre>
+
+    <div class="grid">
+      <div class="card"><h3>Windows client</h3>
+        <ul>
+          <li>Install <b>Node 20</b>, <b>Rust (rustup + MSVC)</b>, WebView2 (built into Win 11)</li>
+          <li><code>cd apps/windows-client &amp;&amp; npm install</code></li>
+          <li><code>npm run tauri dev</code> — the app opens</li>
+        </ul>
+      </div>
+      <div class="card"><h3>Android agent</h3>
+        <ul>
+          <li>Install <b>Android Studio</b> (JDK 17, SDK 35), use a physical phone</li>
+          <li><code>cd apps/android-agent &amp;&amp; ./gradlew assembleDebug</code></li>
+          <li>Install the APK, tap <b>Start agent service</b></li>
+        </ul>
+      </div>
+      <div class="card"><h3>Self-host the backend (optional)</h3>
+        <ul>
+          <li><code>cd services/cloud-backend &amp;&amp; npm install &amp;&amp; npm run dev</code></li>
+          <li>Runs on <code>:8787</code> with the same protocol</li>
+          <li>Or deploy the Worker yourself: <code>cd services/cloud-worker &amp;&amp; npx wrangler deploy</code></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="guide">
+    <h2>How to Use — the full walkthrough</h2>
+    <p class="sub">First run, from unboxing to remote control. Every step is user-approved — nothing happens silently.</p>
+
+    <div class="steps">
+      <div class="step"><div><h4>Create your account (laptop)</h4><p>Open the Nexus Client → <b>Home</b> → enter the server URL <code>wss://arx-nexus-api.ajitjaat1011.workers.dev/ws</code> → create an account (or use the API above) → paste the <code>nx1.…</code> token → <b>Connect &amp; authenticate</b>. The pill in the sidebar turns <span class="ok">online</span>.</p></div></div>
+      <div class="step"><div><h4>Pair the phone</h4><p>On the laptop: <b>My Devices</b> → <b>Generate 8-char code</b> (valid 5 minutes, single-use). In the Android agent: paste your account token + the code → accept. Both devices now see each other online. The phone proves its identity by signing a one-time challenge with a key that never leaves the phone's secure chip.</p></div></div>
+      <div class="step"><div><h4>See the phone screen</h4><p><b>Phone Screen</b> → <b>Request phone screen</b>. The phone shows the official Android screen-share consent dialog — tap <i>Start now</i>. The live display appears on the laptop (fullscreen supported). Quality adjusts via stream controls. If the connection drops, the session recovers automatically.</p></div></div>
+      <div class="step"><div><h4>Remote interaction</h4><p>While the screen is live you can tap, swipe, scroll, Back and Home from the laptop. Input only flows while an approved session is active — stop sharing on the phone (or revoke on the laptop) and it stops instantly. Android's own security screens (PIN, password) always stay private.</p></div></div>
+      <div class="step"><div><h4>Files</h4><p><b>Files</b> → browse the phone's photo/video folders → <b>Download</b> (or send a file to the phone). Transfers stream in sealed 32&nbsp;KiB chunks through the relay with a SHA-256 checksum and resume support — the cloud stores and sees nothing.</p></div></div>
+      <div class="step"><div><h4>Hardware &amp; notifications</h4><p><b>Hardware Bridge</b>: battery, network, and permission-gated camera / mic / GPS — each with an explicit grant and an active indicator on the phone. <b>Notifications</b>: enable sync and pick which apps may forward titles; everything else never leaves the phone.</p></div></div>
+      <div class="step"><div><h4>Ask the AI operator</h4><p><b>AI Operator</b>: try <i>"check phone battery"</i>, <i>"show my screen"</i>, <i>"find yesterday's screenshots"</i>, <i>"transfer the latest video"</i>. Read-only tools run immediately; anything that transmits or deletes data pops a <b>confirmation card</b> — the action executes only when you approve. There is no shell and no way for the AI to grant itself access. (v0.1 uses a rule-based intent parser — documented openly; an LLM can be plugged in later behind the same gate.)</p></div></div>
+      <div class="step"><div><h4>Stay in control</h4><p><b>Security</b> lists every paired device with a one-click <b>Revoke</b>. Revocation kills live sessions immediately and blocks re-login until you re-pair. On the phone, the persistent notification always shows the agent status — stop it any time. Full audit trail at <code>GET /api/audit</code>.</p></div></div>
+    </div>
+  </section>
+
+  <section id="commands">
+    <h2>Commands</h2>
+    <p class="sub">Copy-paste ready. Full reference in the repository README and docs/API.md.</p>
+<pre><code># ── Backend (self-host) ───────────────────────────────
+cd services/cloud-backend
+npm install && npm test          # 16/16 integration tests
+npm run dev                       # http://localhost:8787
+
+# ── Cloud Worker (same protocol, edge deployment) ────
+cd services/cloud-worker
+npm install
+npx wrangler dev --port 8788      # local
+npx wrangler deploy               # publish (needs Cloudflare auth)
+
+# ── Windows client ───────────────────────────────────
+cd apps/windows-client
+npm install
+npm run typecheck                 # works on any OS
+npm run tauri dev                 # Windows: run
+npm run tauri build               # Windows: MSI + NSIS installers
+
+# ── Android agent ────────────────────────────────────
+cd apps/android-agent
+./gradlew assembleDebug           # APK -> app/build/outputs/apk/debug/
+./gradlew installDebug            # USB install</code></pre>
+  </section>
+
+  <section id="security">
+    <h2>Security model</h2>
+    <p class="sub">Security is the product. Every claim below maps to enforced code + tests.</p>
+    <table>
+      <tr><th>Guarantee</th><th>How</th></tr>
+      <tr><td>Device identity</td><td>ECDSA P-256 key in the phone's secure chip (Keystore). Every connection is authenticated by signing a one-time server challenge — stolen tokens cannot enroll devices.</td></tr>
+      <tr><td>End-to-end encryption</td><td>File/relay payloads are AES-256-GCM sealed boxes (ECDH P-256 → HKDF). The relay forwards them blind; tampering is rejected cryptographically (tested).</td></tr>
+      <tr><td>Pairing</td><td>8-char single-use codes, 5-minute TTL, rate-limited.</td></tr>
+      <tr><td>Revocation</td><td>One click: live sockets closed, re-auth blocked until re-paired (tested).</td></tr>
+      <tr><td>No stealth</td><td>Persistent visible notification; system consent dialogs for screen and input; no ADB or debug ports anywhere.</td></tr>
+      <tr><td>AI containment</td><td>Whitelisted tools only; destructive actions need a one-shot confirm token minted at approval time; no shell tool exists.</td></tr>
+      <tr><td>Abuse protection</td><td>Rate limits on every endpoint (tested to return 429); full audit log.</td></tr>
+    </table>
+    <div class="warn"><b>Known gaps (honest):</b> per-transfer forward-secret keys and TURN relay are on the roadmap; account 2FA is planned; the Windows/Android apps should be expected to need minor compile fixes on first build. See ROADMAP.md.</div>
+  </section>
+
+  <section id="status">
+    <h2>Build status</h2>
+    <p class="sub">What runs, what compiles, what needs hardware — no inflated claims.</p>
+    <table>
+      <tr><th>Component</th><th>Status</th><th>Evidence</th></tr>
+      <tr><td>Shared protocol (wire format + E2E crypto)</td><td class="ok">✅ tested</td><td>Exercised by the integration suite</td></tr>
+      <tr><td>Cloud backend — Node (self-host)</td><td class="ok">✅ 16/16 tests</td><td>Real server, real WebSockets</td></tr>
+      <tr><td>Cloud backend — Worker + Durable Object</td><td class="ok">✅ 16/16 tests, LIVE</td><td>Same suite green locally AND against the deployed URL over the internet</td></tr>
+      <tr><td>Windows client</td><td class="wip">🟡 source complete</td><td><code>tsc --noEmit</code> clean; Tauri build needs Windows + Rust</td></tr>
+      <tr><td>Android agent</td><td class="wip">🟡 source complete</td><td>Needs JDK 17 + Android SDK + hardware to build/run</td></tr>
+      <tr><td>Screen streaming / remote input E2E</td><td class="wip">🟡 needs hardware</td><td>Protocol + signaling tested; media path requires a real phone</td></tr>
+    </table>
+    <p style="margin-top:14px">Milestone definition of done — pair securely ✅ · connect over the internet ✅ (live) · mutual status ✅ · secure file transfer ✅ · reconnect ✅ · revocation ✅ · screen + input 🟡 (code complete, needs phone hardware).</p>
+  </section>
+</div>
+
+<footer class="wrap">
+  <img src="logo.png" alt="ASVTR" />
+  <div>AR-X NEXUS v0.1 · by ASVTR · <a href="https://arx-nexus-api.ajitjaat1011.workers.dev/health" target="_blank" rel="noopener">API health</a> · research, architecture, security, API and roadmap docs ship in the repository</div>
+</footer>
+
+<script>
+  fetch("https://arx-nexus-api.ajitjaat1011.workers.dev/health")
+    .then((r) => r.json())
+    .then((j) => {
+      document.getElementById("liveDot").classList.add("ok");
+      document.getElementById("liveTxt").textContent = "online (" + (j.hub || "ok") + ")";
+    })
+    .catch(() => { document.getElementById("liveTxt").textContent = "unreachable from this browser"; });
+</script>
+</body>
+</html>

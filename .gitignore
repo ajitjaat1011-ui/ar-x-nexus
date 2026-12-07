@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+target/
+.gradle/
+*.log
+.env
+.env.*
+*.apk
+*.aab
+*.zip
+*.msi
+*.keystore
+.DS_Store
